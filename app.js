@@ -288,7 +288,7 @@
       }
     });
 
-    const detail = `${item.word.meaning}：${item.word.present} ー ${item.word.past}`;
+    const detail = `${item.word.meaning}：${item.word.present} ー ${item.word.past.replace(/\s*\[(.+?)\]/g, "（発音は $1）")}`;
     if (choice.isCorrect) {
       state.correctCount++;
       el.feedback.className = "feedback is-correct";
