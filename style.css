@@ -585,3 +585,7 @@ button {
   font-size: 19px;
   font-weight: 600;
 }
+
+/* ===== まちがえた問題の案内（mistakes.js） ===== */
+.mistake-hint { margin-top: 6px; color: var(--color-wrong, #B3423A); font-weight: 600; }
+.mistake-hint:empty { display: none; }

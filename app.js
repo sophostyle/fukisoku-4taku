@@ -54,6 +54,7 @@
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
+    mistakeHint: document.getElementById("mistake-hint"),
 
     progressText: document.getElementById("progress-text"),
     scoreText: document.getElementById("score-text"),
@@ -103,6 +104,13 @@
     return raw.replace(/\s*\[.*?\]/, "").trim();
   }
 
+  /* ---------- まちがえた問題の記録（mistakes.js） ---------- */
+  const MEMO = "fukisoku-4taku";
+  // 単語（文）ごとに記録する。words.json を差しかえても、同じ単語なら記録が続く
+  function idOf(w) {
+    return w.present + "|" + w.past;
+  }
+
   /* ---------- データ読み込み ---------- */
   async function loadWords() {
     try {
@@ -135,6 +143,7 @@
       }
 
       el.startHint.textContent = `全 ${valid.length} 語を読み込みました。`;
+      el.mistakeHint.textContent = Mistakes.hint(MEMO, valid, idOf);
       el.startBtn.disabled = false;
     } catch (err) {
       console.error(err);
@@ -206,8 +215,8 @@
   }
 
   function pickSessionItems(count) {
-    const pool = shuffle(state.allWords);
-    const words = count === "all" ? pool : pool.slice(0, Math.min(count, pool.length));
+    // 前にまちがえた動詞を、10問中3問まで混ぜる
+    const words = Mistakes.mix(MEMO, shuffle(state.allWords), count, idOf);
     return words.map((word) => ({ word, tense: randomTense() }));
   }
 
@@ -289,6 +298,7 @@
     });
 
     const detail = `${item.word.meaning}：${item.word.present} ー ${item.word.past.replace(/\s*\[(.+?)\]/g, "（発音は $1）")}`;
+    Mistakes.record(MEMO, idOf(item.word), choice.isCorrect);
     if (choice.isCorrect) {
       state.correctCount++;
       el.feedback.className = "feedback is-correct";
