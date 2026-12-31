@@ -589,3 +589,7 @@ button {
 /* ===== まちがえた問題の案内（mistakes.js） ===== */
 .mistake-hint { margin-top: 6px; color: var(--color-wrong, #B3423A); font-weight: 600; }
 .mistake-hint:empty { display: none; }
+
+/* ===== まちがえた問題だけ（mistakes.js） ===== */
+.mistake-btn { margin: 12px 0 0; }
+.btn-home { margin-top: 12px; background: transparent; color: var(--color-primary-dark); border: 1.5px solid var(--color-border); }

@@ -54,7 +54,7 @@
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
-    mistakeHint: document.getElementById("mistake-hint"),
+    mistakeBtn: document.getElementById("mistake-btn"),
 
     progressText: document.getElementById("progress-text"),
     scoreText: document.getElementById("score-text"),
@@ -75,6 +75,7 @@
     wrongList: document.getElementById("wrong-list"),
     reviewBtn: document.getElementById("review-btn"),
     retryBtn: document.getElementById("retry-btn"),
+    homeBtn: document.getElementById("home-btn"),
   };
 
   /* ---------- 状態 ---------- */
@@ -143,7 +144,7 @@
       }
 
       el.startHint.textContent = `全 ${valid.length} 語を読み込みました。`;
-      el.mistakeHint.textContent = Mistakes.hint(MEMO, valid, idOf);
+      Mistakes.showButton(MEMO, valid, idOf);
       el.startBtn.disabled = false;
     } catch (err) {
       console.error(err);
@@ -215,8 +216,8 @@
   }
 
   function pickSessionItems(count) {
-    // 前にまちがえた動詞を、10問中3問まで混ぜる
-    const words = Mistakes.mix(MEMO, shuffle(state.allWords), count, idOf);
+    // ふつうは全部の動詞から、「まちがえた問題だけ」のときは記録にある動詞だけから出す
+    const words = Mistakes.pick(MEMO, shuffle(state.allWords), count, idOf);
     return words.map((word) => ({ word, tense: randomTense() }));
   }
 
@@ -365,6 +366,7 @@
       el.wrongList.innerHTML = "";
     }
 
+    Mistakes.showRetry(MEMO, state.allWords, idOf);
     showScreen("result");
   }
 
@@ -405,6 +407,12 @@
   });
 
   el.startBtn.addEventListener("click", () => {
+    Mistakes.setOnly(false);
+    startQuiz(state.selectedCount);
+  });
+
+  el.mistakeBtn.addEventListener("click", () => {
+    Mistakes.setOnly(true);
     startQuiz(state.selectedCount);
   });
 
@@ -414,6 +422,11 @@
   });
 
   el.nextBtn.addEventListener("click", goToNextQuestion);
+
+  el.homeBtn.addEventListener("click", () => {
+    Mistakes.showButton(MEMO, state.allWords, idOf);
+    showScreen("start");
+  });
 
   el.retryBtn.addEventListener("click", () => {
     startQuiz(state.selectedCount);
